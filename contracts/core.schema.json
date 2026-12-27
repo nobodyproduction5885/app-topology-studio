@@ -1,0 +1,1652 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nobodyworld.invalid/topology/core.schema.json",
+  "$defs": {
+    "item": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "kind": {
+          "enum": [
+            "job",
+            "task",
+            "decision",
+            "join",
+            "resource",
+            "group"
+          ]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 16000
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "maxItems": 100,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 128,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "parentId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "type": "string",
+          "maxLength": 16000
+        },
+        "resourceType": {
+          "enum": [
+            "system",
+            "repository",
+            "tool",
+            "human",
+            "agent",
+            "service",
+            "artifact",
+            "dataset",
+            "audience",
+            "unknown"
+          ]
+        },
+        "lifecycle": {
+          "enum": [
+            "active",
+            "planned",
+            "frozen",
+            "deprecated",
+            "unknown"
+          ]
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 128,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "joinPolicy": {
+          "enum": [
+            "any",
+            "all"
+          ]
+        },
+        "boundary": {
+          "type": "object",
+          "properties": {
+            "ownership": {
+              "enum": [
+                "nobodyworld",
+                "third-party",
+                "unknown"
+              ]
+            },
+            "location": {
+              "enum": [
+                "local",
+                "internal",
+                "external",
+                "unknown"
+              ]
+            },
+            "audience": {
+              "enum": [
+                "internal",
+                "collaborator",
+                "public",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "ownership",
+            "location",
+            "audience"
+          ],
+          "additionalProperties": false
+        },
+        "decisionPolicy": {
+          "enum": [
+            "exclusive",
+            "inclusive"
+          ]
+        },
+        "terminal": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "sourceRefs"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "job"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "outcome"
+            ],
+            "properties": {
+              "outcome": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "resource"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "resourceType"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "resourceType"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "join"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "joinPolicy"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "joinPolicy"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "port": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "itemId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "direction": {
+          "enum": [
+            "in",
+            "out",
+            "bidirectional"
+          ]
+        },
+        "kind": {
+          "enum": [
+            "file",
+            "data",
+            "artifact",
+            "cli",
+            "api",
+            "event",
+            "library",
+            "human",
+            "publication",
+            "unknown"
+          ]
+        },
+        "contractRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 128,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "itemId",
+        "label",
+        "direction",
+        "kind",
+        "sourceRefs"
+      ],
+      "additionalProperties": false
+    },
+    "relation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "kind": {
+          "enum": [
+            "sequence",
+            "rework",
+            "depends-on",
+            "transfers",
+            "provides",
+            "consumes",
+            "implements",
+            "contains"
+          ]
+        },
+        "from": {
+          "type": "object",
+          "properties": {
+            "itemId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "portId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            }
+          },
+          "required": [
+            "itemId"
+          ],
+          "additionalProperties": false
+        },
+        "to": {
+          "type": "object",
+          "properties": {
+            "itemId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "portId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            }
+          },
+          "required": [
+            "itemId"
+          ],
+          "additionalProperties": false
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "condition": {
+          "$ref": "#/$defs/condition"
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 128,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "from",
+        "to",
+        "sourceRefs"
+      ],
+      "additionalProperties": false
+    },
+    "assignment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "workItemId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "providerId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "current",
+              "preferred",
+              "alternative"
+            ]
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "readiness": {
+          "enum": [
+            "unknown",
+            "declared-usable",
+            "qualified-for-scope",
+            "unavailable"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "conditionQuestionIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 128,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 128,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "temporary": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "replacementCondition": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "reviewTrigger": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "reason",
+            "replacementCondition",
+            "reviewTrigger"
+          ],
+          "additionalProperties": false
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 128,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "workItemId",
+        "providerId",
+        "roles",
+        "readiness",
+        "scope",
+        "conditionQuestionIds",
+        "evidenceRefs",
+        "sourceRefs"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "readiness": {
+                "const": "qualified-for-scope"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidenceRefs": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "requirement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "workItemId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "kind": {
+          "enum": [
+            "input",
+            "output",
+            "acceptance"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 128,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "workItemId",
+        "kind",
+        "description",
+        "sourceRefs"
+      ],
+      "additionalProperties": false
+    },
+    "question": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "workItemId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "valueType": {
+          "enum": [
+            "boolean",
+            "enum"
+          ]
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "answer": {
+          "type": [
+            "boolean",
+            "string",
+            "null"
+          ]
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 128,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "workItemId",
+        "prompt",
+        "valueType",
+        "answer",
+        "sourceRefs"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "valueType": {
+                "const": "boolean"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "answer": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "not": {
+              "required": [
+                "options"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "options"
+            ],
+            "properties": {
+              "answer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "template": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "itemIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 5000,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "relationIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 5000,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "requirementIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 5000,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 128,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "label",
+        "itemIds",
+        "relationIds",
+        "requirementIds",
+        "sourceRefs"
+      ],
+      "additionalProperties": false
+    },
+    "operation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "question.answer"
+            },
+            "questionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "expected": {
+              "type": [
+                "boolean",
+                "string",
+                "null"
+              ]
+            },
+            "answer": {
+              "type": [
+                "boolean",
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "questionId",
+            "expected",
+            "answer"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "assignment.roles"
+            },
+            "assignmentId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "expected": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "current",
+                  "preferred",
+                  "alternative"
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "roles": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "current",
+                  "preferred",
+                  "alternative"
+                ]
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "type",
+            "assignmentId",
+            "expected",
+            "roles"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "item.rename"
+            },
+            "itemId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "expected": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "type",
+            "itemId",
+            "expected",
+            "label"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "item.add"
+            },
+            "item": {
+              "$ref": "#/$defs/item"
+            }
+          },
+          "required": [
+            "type",
+            "item"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "relation.add"
+            },
+            "relation": {
+              "$ref": "#/$defs/relation"
+            }
+          },
+          "required": [
+            "type",
+            "relation"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "item.remove"
+            },
+            "itemId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "expectedSHA256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "type",
+            "itemId",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "relation.remove"
+            },
+            "relationId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "expectedSHA256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "type",
+            "relationId",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "layout.position"
+            },
+            "viewId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "itemId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "x": {
+              "type": "number",
+              "minimum": -1000000,
+              "maximum": 1000000
+            },
+            "y": {
+              "type": "number",
+              "minimum": -1000000,
+              "maximum": 1000000
+            }
+          },
+          "required": [
+            "type",
+            "viewId",
+            "itemId",
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "record.put"
+            },
+            "collection": {
+              "const": "items"
+            },
+            "record": {
+              "$ref": "#/$defs/item"
+            },
+            "expectedSHA256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "collection",
+            "record",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "record.put"
+            },
+            "collection": {
+              "const": "ports"
+            },
+            "record": {
+              "$ref": "#/$defs/port"
+            },
+            "expectedSHA256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "collection",
+            "record",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "record.put"
+            },
+            "collection": {
+              "const": "relations"
+            },
+            "record": {
+              "$ref": "#/$defs/relation"
+            },
+            "expectedSHA256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "collection",
+            "record",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "record.put"
+            },
+            "collection": {
+              "const": "assignments"
+            },
+            "record": {
+              "$ref": "#/$defs/assignment"
+            },
+            "expectedSHA256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "collection",
+            "record",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "record.put"
+            },
+            "collection": {
+              "const": "requirements"
+            },
+            "record": {
+              "$ref": "#/$defs/requirement"
+            },
+            "expectedSHA256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "collection",
+            "record",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "record.put"
+            },
+            "collection": {
+              "const": "questions"
+            },
+            "record": {
+              "$ref": "#/$defs/question"
+            },
+            "expectedSHA256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "collection",
+            "record",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "record.put"
+            },
+            "collection": {
+              "const": "templates"
+            },
+            "record": {
+              "$ref": "#/$defs/template"
+            },
+            "expectedSHA256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "collection",
+            "record",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "record.put"
+            },
+            "collection": {
+              "const": "scenarios"
+            },
+            "record": {
+              "$ref": "#/$defs/scenario"
+            },
+            "expectedSHA256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "collection",
+            "record",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "record.put"
+            },
+            "collection": {
+              "const": "sources"
+            },
+            "record": {
+              "$ref": "#/$defs/source"
+            },
+            "expectedSHA256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "collection",
+            "record",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "const": "record.remove"
+            },
+            "collection": {
+              "enum": [
+                "items",
+                "ports",
+                "relations",
+                "assignments",
+                "requirements",
+                "questions",
+                "templates",
+                "scenarios",
+                "sources"
+              ]
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "expectedSHA256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "type",
+            "collection",
+            "id",
+            "expectedSHA256"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "kind": {
+          "enum": [
+            "synthetic",
+            "manual",
+            "file",
+            "github",
+            "registry"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "uri": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "sourceRecordId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "status": {
+          "enum": [
+            "observed",
+            "proposed",
+            "accepted",
+            "deprecated",
+            "superseded",
+            "unknown"
+          ]
+        },
+        "observedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "byteSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "commitSHA": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "recordSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "evidenceFor": {
+          "type": "object",
+          "properties": {
+            "providerId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "workItemId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "scope": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "requirementsSHA256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "result": {
+              "const": "PASS"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            }
+          },
+          "required": [
+            "providerId",
+            "workItemId",
+            "scope",
+            "requirementsSHA256",
+            "result",
+            "version"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "title",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "scenario": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "kind": {
+          "enum": [
+            "current",
+            "target",
+            "what-if"
+          ]
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "maxItems": 128,
+          "minItems": 0
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operation"
+          },
+          "maxItems": 2000,
+          "minItems": 0
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 128,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "assumptions",
+        "operations",
+        "sourceRefs"
+      ],
+      "additionalProperties": false
+    },
+    "view": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "mode": {
+          "enum": [
+            "process",
+            "connections"
+          ]
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "itemId": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+              },
+              "x": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1000000,
+                "maximum": 1000000
+              },
+              "pinned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "itemId",
+              "x",
+              "y",
+              "pinned"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 5000,
+          "minItems": 0
+        },
+        "collapsedIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 5000,
+          "minItems": 0,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "mode",
+        "positions",
+        "collapsedIds"
+      ],
+      "additionalProperties": false
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "minItems": 0,
+          "maxItems": 5000
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/port"
+          },
+          "minItems": 0,
+          "maxItems": 15000
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relation"
+          },
+          "minItems": 0,
+          "maxItems": 25000
+        },
+        "assignments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assignment"
+          },
+          "minItems": 0,
+          "maxItems": 15000
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/requirement"
+          },
+          "minItems": 0,
+          "maxItems": 15000
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/question"
+          },
+          "minItems": 0,
+          "maxItems": 15000
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/template"
+          },
+          "minItems": 0,
+          "maxItems": 500
+        }
+      },
+      "required": [
+        "items",
+        "ports",
+        "relations",
+        "assignments",
+        "requirements",
+        "questions",
+        "templates"
+      ],
+      "additionalProperties": false
+    },
+    "workspaceMeta": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "revision",
+        "purpose"
+      ],
+      "additionalProperties": false
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "questionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "equals": {
+              "type": [
+                "boolean",
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "questionId",
+            "equals"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$comment": "M0 candidate definitions. Identifier is an inert URI, not a hosted endpoint."
+}

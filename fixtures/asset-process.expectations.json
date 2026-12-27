@@ -1,0 +1,37 @@
+{
+  "status": "expected-behavior-only",
+  "fixture": "asset-process.json",
+  "semanticSHA256": "52e140059cba96edaa7796a7b62e4ed4ed00fc14fcfab1bd444028b16b72fb48",
+  "initialCard": {
+    "title": "Produce game-ready asset",
+    "currentProvider": "Blender",
+    "preferredProvider": "Asset Forge",
+    "unresolvedQuestions": 1,
+    "questionText": "One unresolved readiness question"
+  },
+  "afterReadinessAnswer": {
+    "unresolvedQuestions": 0,
+    "currentProvider": "Blender",
+    "preferredProvider": "Asset Forge",
+    "automaticCurrentSwitch": false,
+    "automaticQualification": false
+  },
+  "undo": {
+    "unresolvedQuestions": 1,
+    "currentProvider": "Blender",
+    "preferredProvider": "Asset Forge"
+  },
+  "structuralExpectations": {
+    "sequenceEdges": 3,
+    "explicitReworkEdges": 1,
+    "currentAssignments": 1,
+    "preferredAssignments": 1,
+    "syntheticOnly": true
+  },
+  "scopeLimits": [
+    "Expectations are not product execution.",
+    "A readiness answer changes a modeled condition, not a qualified evidence receipt.",
+    "Third-party/local ownership is not an external data transfer.",
+    "Rework edges do not form a dependency-cycle finding."
+  ]
+}

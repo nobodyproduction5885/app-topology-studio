@@ -1,0 +1,21 @@
+{
+  "format": "nobodyworld.topology.changes",
+  "formatVersion": 1,
+  "id": "proposal:resolve-readiness",
+  "base": {
+    "workspaceId": "workspace:asset-example",
+    "revision": 0,
+    "semanticSHA256": "9c00ed20df2253c9c452b680707581254e76d1e4f776ab60d9143274ba6d31c2"
+  },
+  "scopeIds": [],
+  "rationale": "Record a synthetic readiness answer without switching the current provider or granting execution.",
+  "operations": [
+    {
+      "type": "question.answer",
+      "questionId": "question:forge-ready",
+      "expected": null,
+      "answer": true
+    }
+  ],
+  "recommendations": []
+}

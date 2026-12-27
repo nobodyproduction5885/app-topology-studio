@@ -1,0 +1,62 @@
+{
+  "audience": "private-owner-review",
+  "authority": "Fictional example for adapter tests only.",
+  "effective_standard_ids": [],
+  "findings": [],
+  "format": "nobodyworld-standards-context-v1",
+  "include_proposals": true,
+  "read_only": true,
+  "records": [
+    {
+      "aliases": [],
+      "id": "NW-COMMAND-0001",
+      "identity_requirement": "Use the example package only.",
+      "implementation_status": "documented",
+      "kind": "command",
+      "name": "Example.Tools",
+      "owner": "Nobodyworld",
+      "owner_component": "NW-COMPONENT-0002",
+      "platform": "windows",
+      "refs": [],
+      "resolution_scope": "global",
+      "schema_version": 1,
+      "scope_key": "*",
+      "sources": [],
+      "status": "observed",
+      "summary": "Synthetic example",
+      "surface": "powershell-module",
+      "title": "Example tools"
+    },
+    {
+      "classification_status": "proposed",
+      "does_not_own": [
+        "Other examples"
+      ],
+      "id": "NW-COMPONENT-0002",
+      "interfaces": [
+        "powershell-module"
+      ],
+      "kind": "component",
+      "owner": "Nobodyworld",
+      "owns": [
+        "Synthetic example"
+      ],
+      "primary_class": "dev",
+      "refs": [],
+      "rename_policy": "retain",
+      "repository": "Nobodyworld/dev-example",
+      "runtime_verified": false,
+      "schema_version": 1,
+      "sources": [],
+      "status": "observed",
+      "summary": "A synthetic component for adapter tests.",
+      "title": "dev-example"
+    }
+  ],
+  "requested_kinds": [
+    "command"
+  ],
+  "schema_version": 1,
+  "scope": "NW-COMPONENT-0002",
+  "snapshot_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+}

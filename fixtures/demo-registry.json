@@ -1,0 +1,137 @@
+{
+  "format": "nobodyworld-standards-context-v1",
+  "schema_version": 1,
+  "read_only": true,
+  "include_proposals": true,
+  "requested_kinds": [
+    "command"
+  ],
+  "scope": "NW-COMPONENT-0011",
+  "records": [
+    {
+      "owner": "Nobodyworld",
+      "schema_version": 1,
+      "refs": [],
+      "summary": "Synthetic import example.",
+      "status": "observed",
+      "kind": "command",
+      "id": "NW-COMMAND-0001",
+      "title": "Read-Demo",
+      "name": "Read-Demo",
+      "identity_requirement": "Use the sample edition.",
+      "owner_component": "NW-COMPONENT-0011",
+      "resolution_scope": "module",
+      "surface": "powershell-module",
+      "scope_key": "*",
+      "aliases": [],
+      "platform": "windows",
+      "implementation_status": "documented",
+      "sources": [
+        "NW-SOURCE-0011"
+      ]
+    },
+    {
+      "owner": "Nobodyworld",
+      "schema_version": 1,
+      "refs": [],
+      "summary": "Synthetic import example.",
+      "status": "observed",
+      "kind": "command",
+      "id": "NW-COMMAND-0002",
+      "title": "Show-Demo",
+      "name": "Show-Demo",
+      "identity_requirement": "Use the sample edition.",
+      "owner_component": "NW-COMPONENT-0011",
+      "resolution_scope": "module",
+      "surface": "powershell-module",
+      "scope_key": "*",
+      "aliases": [],
+      "platform": "windows",
+      "implementation_status": "documented",
+      "sources": [
+        "NW-SOURCE-0011"
+      ]
+    },
+    {
+      "owner": "Nobodyworld",
+      "schema_version": 1,
+      "refs": [],
+      "summary": "Synthetic import example.",
+      "status": "observed",
+      "kind": "command",
+      "id": "NW-COMMAND-0003",
+      "title": "List-Demo",
+      "name": "List-Demo",
+      "identity_requirement": "Use the sample edition.",
+      "owner_component": "NW-COMPONENT-0011",
+      "resolution_scope": "module",
+      "surface": "powershell-module",
+      "scope_key": "*",
+      "aliases": [],
+      "platform": "windows",
+      "implementation_status": "documented",
+      "sources": [
+        "NW-SOURCE-0011"
+      ]
+    },
+    {
+      "owner": "Nobodyworld",
+      "schema_version": 1,
+      "refs": [],
+      "summary": "Synthetic import example.",
+      "status": "observed",
+      "kind": "component",
+      "id": "NW-COMPONENT-0011",
+      "title": "Example tools",
+      "owns": [
+        "Demo commands"
+      ],
+      "does_not_own": [
+        "Other tools"
+      ],
+      "interfaces": [
+        "powershell-module"
+      ],
+      "repository": "Nobodyworld/demo-tools",
+      "rename_policy": "retain",
+      "runtime_verified": false,
+      "classification_status": "proposed",
+      "primary_class": "dev",
+      "sources": [
+        "NW-SOURCE-0011"
+      ]
+    },
+    {
+      "owner": "Nobodyworld",
+      "schema_version": 1,
+      "refs": [],
+      "summary": "Synthetic import example.",
+      "status": "observed",
+      "kind": "source",
+      "id": "NW-SOURCE-0011",
+      "title": "Example guide",
+      "sources": [],
+      "identity": "fixture-v1",
+      "identity_type": "unversioned-reference",
+      "location": "https://example.invalid/demo",
+      "source_type": "official-doc",
+      "scope_limit": "Synthetic example only.",
+      "observed_on": "2025-01-01"
+    }
+  ],
+  "audience": "private-owner-review",
+  "authority": "Example only",
+  "effective_standard_ids": [],
+  "snapshot_sha256": "db4242407adf290144a248400f39ad54a427cb607188f08a75ad17ec4e4afcfc",
+  "findings": [
+    {
+      "code": "KNOWN_CONFLICT",
+      "message": "Synthetic external reference",
+      "severity": "warning",
+      "records": [
+        "NW-COMPONENT-0011",
+        "NW-COMPONENT-0012"
+      ]
+    }
+  ]
+}

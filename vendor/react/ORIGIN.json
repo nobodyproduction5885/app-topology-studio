@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "source": "installed JupyterLab 4.5.3 distribution",
+  "runtimePackages": {
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "scheduler": "0.23.0"
+  },
+  "files": [
+    {
+      "path": "vendor/6540.51c00e890179a4832552.js",
+      "sha256": "6af644f0b2def8b62db1935a15c97c97cc1c9d0fa1f70af1ffd83a5cca080b61",
+      "bytes": 6719,
+      "origin": "jupyterlab@4.5.3/static/6540.51c00e890179a4832552.js"
+    },
+    {
+      "path": "vendor/6540.51c00e890179a4832552.js.LICENSE.txt",
+      "sha256": "cd1b8bde90ea9eea77b30ccfa335dbe4f69ab2dd76f9ff59758c1008ce366269",
+      "bytes": 237,
+      "origin": "jupyterlab@4.5.3/static/6540.51c00e890179a4832552.js.LICENSE.txt"
+    },
+    {
+      "path": "vendor/961.29c067b15a524e556eed.js",
+      "sha256": "4c0e5031d01762064070ac8f272fcb191164fea351f61bdd6477f584ea829b15",
+      "bytes": 135510,
+      "origin": "jupyterlab@4.5.3/static/961.29c067b15a524e556eed.js"
+    },
+    {
+      "path": "vendor/961.29c067b15a524e556eed.js.LICENSE.txt",
+      "sha256": "2dfa0ccb9d0eea73a682d9b55bc9b83da81d0af09dd193ee037e8dfe82ab2c39",
+      "bytes": 483,
+      "origin": "jupyterlab@4.5.3/static/961.29c067b15a524e556eed.js.LICENSE.txt"
+    }
+  ],
+  "purpose": "Offline integration fixture only, not the canonical Nobodyworld template or recommended new-project dependency baseline."
+}

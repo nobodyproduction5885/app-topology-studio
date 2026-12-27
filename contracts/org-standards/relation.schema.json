@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nobodyworld:org-standards:relation:1",
+  "title": "Nobodyworld relation record v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^NW-[A-Z]+-[0-9]{4}$",
+      "maxLength": 40
+    },
+    "kind": {
+      "const": "relation"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "proposed",
+        "accepted",
+        "deprecated",
+        "superseded"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "owner": {
+      "type": "string",
+      "const": "Nobodyworld"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^NW-[A-Z]+-[0-9]{4}$",
+        "maxLength": 40
+      },
+      "minItems": 0,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^NW-[A-Z]+-[0-9]{4}$",
+        "maxLength": 40
+      },
+      "minItems": 0,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "acceptance": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "payload_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "actor",
+        "evidence",
+        "payload_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "from_ref": {
+      "type": "string",
+      "pattern": "^NW-[A-Z]+-[0-9]{4}$",
+      "maxLength": 40
+    },
+    "to_ref": {
+      "type": "string",
+      "pattern": "^NW-[A-Z]+-[0-9]{4}$",
+      "maxLength": 40
+    },
+    "relation": {
+      "type": "string",
+      "enum": [
+        "owns",
+        "contains",
+        "implements",
+        "provides",
+        "depends_on",
+        "consumes",
+        "proposes_to"
+      ]
+    },
+    "meaning": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "status",
+    "title",
+    "summary",
+    "owner",
+    "sources",
+    "refs",
+    "from_ref",
+    "to_ref",
+    "relation",
+    "meaning"
+  ],
+  "additionalProperties": false
+}

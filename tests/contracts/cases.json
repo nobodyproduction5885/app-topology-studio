@@ -1,0 +1,167 @@
+{
+  "scope": "M0 schema fixtures; semantic reducers and UI/CLI execution not tested",
+  "cases": [
+    {
+      "id": "asset-process",
+      "schema": "workspace",
+      "file": "fixtures/asset-process.json",
+      "expected": "ACCEPT"
+    },
+    {
+      "id": "readiness-proposal",
+      "schema": "changes",
+      "file": "fixtures/resolve-readiness.changes.json",
+      "expected": "ACCEPT"
+    },
+    {
+      "id": "job-context",
+      "schema": "context",
+      "file": "fixtures/asset-job.context.json",
+      "expected": "ACCEPT"
+    },
+    {
+      "id": "unknown-native-field",
+      "schema": "workspace",
+      "file": "fixtures/negative/unknown-native-field.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "unsupported-version",
+      "schema": "workspace",
+      "file": "fixtures/negative/unsupported-version.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "boolean-version",
+      "schema": "workspace",
+      "file": "fixtures/negative/boolean-version.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "missing-workspace",
+      "schema": "workspace",
+      "file": "fixtures/negative/missing-workspace.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "negative-revision",
+      "schema": "workspace",
+      "file": "fixtures/negative/negative-revision.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "unknown-item-kind",
+      "schema": "workspace",
+      "file": "fixtures/negative/unknown-item-kind.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "job-without-outcome",
+      "schema": "workspace",
+      "file": "fixtures/negative/job-without-outcome.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "empty-outcome",
+      "schema": "workspace",
+      "file": "fixtures/negative/empty-outcome.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "resource-without-type",
+      "schema": "workspace",
+      "file": "fixtures/negative/resource-without-type.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "unknown-readiness",
+      "schema": "workspace",
+      "file": "fixtures/negative/unknown-readiness.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "qualified-without-evidence",
+      "schema": "workspace",
+      "file": "fixtures/negative/qualified-without-evidence.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "boolean-answer-as-string",
+      "schema": "workspace",
+      "file": "fixtures/negative/boolean-answer-as-string.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "question-with-executable-field",
+      "schema": "workspace",
+      "file": "fixtures/negative/question-with-executable-field.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "bad-port-direction",
+      "schema": "workspace",
+      "file": "fixtures/negative/bad-port-direction.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "unknown-relation-kind",
+      "schema": "workspace",
+      "file": "fixtures/negative/unknown-relation-kind.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "oversized-label",
+      "schema": "workspace",
+      "file": "fixtures/negative/oversized-label.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "duplicate-assignment-role",
+      "schema": "workspace",
+      "file": "fixtures/negative/duplicate-assignment-role.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "unscoped-extension",
+      "schema": "workspace",
+      "file": "fixtures/negative/unscoped-extension.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "imported-approval",
+      "schema": "changes",
+      "file": "fixtures/negative/imported-approval.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "unbounded-command-op",
+      "schema": "changes",
+      "file": "fixtures/negative/unbounded-command-op.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "invalid-proposal-hash",
+      "schema": "changes",
+      "file": "fixtures/negative/invalid-proposal-hash.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "empty-scope",
+      "schema": "changes",
+      "file": "fixtures/negative/empty-scope.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "context-authority",
+      "schema": "context",
+      "file": "fixtures/negative/context-authority.json",
+      "expected": "REJECT"
+    },
+    {
+      "id": "excerpt-implies-external",
+      "schema": "context",
+      "file": "fixtures/negative/excerpt-implies-external.json",
+      "expected": "REJECT"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+[
+  {"id":"library","name":"Library","parentId":null,"kind":"container"},
+  {"id":"fiction","name":"Fiction","parentId":"library","kind":"container","color":"violet"},
+  {"id":"book-1","name":"The first book","parentId":"fiction","author":"Example Author"},
+  {"id":"book-2","name":"Research notes","parentId":"library","tags":["research"]},
+  {"id":"book-3","name":"Unsorted reading","parentId":null}
+]

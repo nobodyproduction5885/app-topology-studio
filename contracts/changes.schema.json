@@ -1,0 +1,268 @@
+{
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "nobodyworld.topology.changes"
+    },
+    "formatVersion": {
+      "const": 1,
+      "type": "integer"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+    },
+    "base": {
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "semanticSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "revision",
+        "semanticSHA256"
+      ],
+      "additionalProperties": false
+    },
+    "scopeIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+      },
+      "maxItems": 5000,
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "$ref": "core.schema.json#/$defs/operation"
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "targetRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "maxItems": 100,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "targetRefs"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100,
+      "minItems": 0
+    },
+    "scenarioAdoption": {
+      "type": "object",
+      "properties": {
+        "scenarioId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "scenarioSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "baselineSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "selectedDifferenceKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+/[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 2000,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "affectedIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 5000,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "scenarioId",
+        "scenarioSHA256",
+        "baselineSHA256",
+        "selectedDifferenceKeys",
+        "affectedIds"
+      ],
+      "additionalProperties": false
+    },
+    "templateAdoption": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "templateId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "baseRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "baseDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "candidate": {
+          "type": "object",
+          "properties": {
+            "format": {
+              "const": "nobodyworld.topology.template"
+            },
+            "formatVersion": {
+              "type": "integer",
+              "const": 1
+            },
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "label": {
+              "type": "string"
+            },
+            "model": {
+              "$ref": "core.schema.json#/$defs/model"
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "$ref": "core.schema.json#/$defs/source"
+              },
+              "maxItems": 2048
+            },
+            "sourceWorkspaceId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "digest": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "format",
+            "formatVersion",
+            "id",
+            "revision",
+            "label",
+            "model",
+            "sources",
+            "sourceWorkspaceId",
+            "digest"
+          ],
+          "additionalProperties": false
+        },
+        "baselineSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "receiptSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "selectedDifferenceKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+/[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 2000,
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "affectedIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 5000,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "instanceId",
+        "templateId",
+        "baseRevision",
+        "baseDigest",
+        "candidate",
+        "baselineSHA256",
+        "receiptSHA256",
+        "selectedDifferenceKeys",
+        "affectedIds"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "id",
+    "base",
+    "scopeIds",
+    "rationale",
+    "operations",
+    "recommendations"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nobodyworld.invalid/topology/changes.schema.json",
+  "$comment": "Topology product candidate v1. No organization authority or execution permission."
+}

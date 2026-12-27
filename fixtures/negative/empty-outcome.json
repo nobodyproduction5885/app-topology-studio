@@ -1,0 +1,287 @@
+{
+  "format": "nobodyworld.topology",
+  "formatVersion": 1,
+  "workspace": {
+    "id": "workspace:asset-example",
+    "name": "Asset production",
+    "revision": 0,
+    "purpose": "Synthetic acceptance fixture. No real repository inventory or provider qualification is asserted."
+  },
+  "model": {
+    "items": [
+      {
+        "id": "job:asset",
+        "kind": "job",
+        "label": "Produce game-ready asset",
+        "outcome": "",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "task:validate",
+        "kind": "task",
+        "label": "Validate output",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "task:integrate",
+        "kind": "task",
+        "label": "Integrate into game",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "task:publish",
+        "kind": "task",
+        "label": "Release to players",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "resource:blender",
+        "kind": "resource",
+        "resourceType": "tool",
+        "label": "Blender",
+        "boundary": {
+          "ownership": "third-party",
+          "location": "local",
+          "audience": "internal"
+        },
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "resource:asset-forge",
+        "kind": "resource",
+        "resourceType": "repository",
+        "label": "Asset Forge",
+        "boundary": {
+          "ownership": "nobodyworld",
+          "location": "local",
+          "audience": "internal"
+        },
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "resource:game",
+        "kind": "resource",
+        "resourceType": "repository",
+        "label": "Example game",
+        "boundary": {
+          "ownership": "nobodyworld",
+          "location": "local",
+          "audience": "internal"
+        },
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "resource:player",
+        "kind": "resource",
+        "resourceType": "audience",
+        "label": "Player",
+        "boundary": {
+          "ownership": "third-party",
+          "location": "external",
+          "audience": "public"
+        },
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "id": "port:asset-output",
+        "itemId": "job:asset",
+        "label": "Game-ready asset",
+        "direction": "out",
+        "kind": "artifact",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      }
+    ],
+    "relations": [
+      {
+        "id": "edge:asset-validate",
+        "kind": "sequence",
+        "from": {
+          "itemId": "job:asset"
+        },
+        "to": {
+          "itemId": "task:validate"
+        },
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "edge:validate-integrate",
+        "kind": "sequence",
+        "from": {
+          "itemId": "task:validate"
+        },
+        "to": {
+          "itemId": "task:integrate"
+        },
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "edge:integrate-publish",
+        "kind": "sequence",
+        "from": {
+          "itemId": "task:integrate"
+        },
+        "to": {
+          "itemId": "task:publish"
+        },
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "edge:publication-player",
+        "kind": "transfers",
+        "from": {
+          "itemId": "task:publish"
+        },
+        "to": {
+          "itemId": "resource:player"
+        },
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "label": "Public release"
+      },
+      {
+        "id": "edge:validation-rework",
+        "kind": "rework",
+        "from": {
+          "itemId": "task:validate"
+        },
+        "to": {
+          "itemId": "job:asset"
+        },
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "label": "Validation failed"
+      }
+    ],
+    "assignments": [
+      {
+        "id": "assignment:blender",
+        "workItemId": "job:asset",
+        "providerId": "resource:blender",
+        "roles": [
+          "current",
+          "alternative"
+        ],
+        "readiness": "declared-usable",
+        "scope": "Synthetic example only; not a claim of real Blender acceptance.",
+        "conditionQuestionIds": [],
+        "evidenceRefs": [],
+        "temporary": {
+          "reason": "The preferred internal route is not yet qualified in this example.",
+          "replacementCondition": "Owner reviews the preferred provider after equivalent output checks.",
+          "reviewTrigger": "New scope-bound readiness evidence."
+        },
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "assignment:forge",
+        "workItemId": "job:asset",
+        "providerId": "resource:asset-forge",
+        "roles": [
+          "preferred"
+        ],
+        "readiness": "unknown",
+        "scope": "Synthetic example only; not a claim of real Asset Forge readiness.",
+        "conditionQuestionIds": [
+          "question:forge-ready"
+        ],
+        "evidenceRefs": [],
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      }
+    ],
+    "requirements": [
+      {
+        "id": "requirement:asset-output",
+        "workItemId": "job:asset",
+        "kind": "output",
+        "description": "Output is compatible with the selected game import contract.",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "requirement:validation",
+        "workItemId": "job:asset",
+        "kind": "acceptance",
+        "description": "Every provider route passes the same geometry, material and import checks.",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "question:forge-ready",
+        "workItemId": "job:asset",
+        "prompt": "Has Asset Forge met these asset requirements?",
+        "valueType": "boolean",
+        "answer": null,
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      }
+    ],
+    "templates": []
+  },
+  "scenarios": [
+    {
+      "id": "scenario:current",
+      "label": "Current",
+      "kind": "current",
+      "assumptions": [],
+      "operations": [],
+      "sourceRefs": [
+        "source:synthetic-asset-process"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "source:synthetic-asset-process",
+      "kind": "synthetic",
+      "title": "Owner-selected illustrative asset process",
+      "scope": "Tests representation and reasoning only; no real capability or execution claim."
+    }
+  ],
+  "views": [
+    {
+      "id": "view:process",
+      "label": "Process",
+      "mode": "process",
+      "positions": [],
+      "collapsedIds": []
+    }
+  ],
+  "extensions": {}
+}

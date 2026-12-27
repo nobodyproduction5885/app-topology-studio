@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nobodyworld:org-standards:component:1",
+  "title": "Nobodyworld component record v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^NW-[A-Z]+-[0-9]{4}$",
+      "maxLength": 40
+    },
+    "kind": {
+      "const": "component"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "proposed",
+        "accepted",
+        "deprecated",
+        "superseded"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "owner": {
+      "type": "string",
+      "const": "Nobodyworld"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^NW-[A-Z]+-[0-9]{4}$",
+        "maxLength": 40
+      },
+      "minItems": 0,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^NW-[A-Z]+-[0-9]{4}$",
+        "maxLength": 40
+      },
+      "minItems": 0,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "acceptance": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "payload_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "actor",
+        "evidence",
+        "payload_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^Nobodyworld/[a-z0-9][a-z0-9_-]*$"
+    },
+    "primary_class": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "classification_status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "accepted"
+      ]
+    },
+    "interfaces": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "desktop-ui",
+          "web-ui",
+          "cli",
+          "powershell-module",
+          "library",
+          "mcp-server",
+          "file-format"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "owns": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "does_not_own": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "rename_policy": {
+      "type": "string",
+      "enum": [
+        "retain",
+        "candidate-only"
+      ]
+    },
+    "runtime_verified": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "status",
+    "title",
+    "summary",
+    "owner",
+    "sources",
+    "refs",
+    "repository",
+    "primary_class",
+    "classification_status",
+    "interfaces",
+    "owns",
+    "does_not_own",
+    "rename_policy",
+    "runtime_verified"
+  ],
+  "additionalProperties": false
+}

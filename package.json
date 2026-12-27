@@ -1,0 +1,27 @@
+{
+  "name": "app-topology-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local process and topology analysis; offline TypeScript/React edition.",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "validate": "node scripts/checkpoint.mjs --engineering",
+    "test": "node --test tests/core/*.test.cjs tests/cli/*.test.cjs",
+    "accept": "node scripts/checkpoint.mjs --accept",
+    "checkpoint": "node scripts/checkpoint.mjs",
+    "start": "node scripts/serve.mjs",
+    "package": "node scripts/package.mjs",
+    "test:controls": "node scripts/qualification-controls.mjs",
+    "prepare:tools": "node scripts/prepare-tools.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "@types/node": "25.1.0",
+    "undici-types": "7.16.0"
+  },
+  "license": "SEE LICENSE IN LICENSE"
+}

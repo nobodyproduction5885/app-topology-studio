@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.json text eol=lf
+*.ts text eol=lf
+# Preserve exact third-party/compiler byte identities.
+tooling/** -text
+vendor/** -text

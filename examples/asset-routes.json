@@ -1,0 +1,527 @@
+{
+  "extensions": {},
+  "format": "nobodyworld.topology",
+  "formatVersion": 1,
+  "model": {
+    "assignments": [
+      {
+        "conditionQuestionIds": [],
+        "evidenceRefs": [],
+        "id": "assignment:blender",
+        "providerId": "resource:blender",
+        "readiness": "declared-usable",
+        "roles": [
+          "current",
+          "alternative"
+        ],
+        "scope": "Synthetic example only; not a claim of real Blender acceptance.",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "temporary": {
+          "reason": "The preferred internal route is not yet qualified in this example.",
+          "replacementCondition": "Owner reviews the preferred provider after equivalent output checks.",
+          "reviewTrigger": "New scope-bound readiness evidence."
+        },
+        "workItemId": "job:asset"
+      },
+      {
+        "conditionQuestionIds": [
+          "question:forge-ready"
+        ],
+        "evidenceRefs": [],
+        "id": "assignment:forge",
+        "providerId": "resource:asset-forge",
+        "readiness": "unknown",
+        "roles": [
+          "preferred"
+        ],
+        "scope": "Synthetic example only; not a claim of real Asset Forge readiness.",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "workItemId": "job:asset"
+      }
+    ],
+    "items": [
+      {
+        "boundary": {
+          "audience": "internal",
+          "location": "local",
+          "ownership": "nobodyworld"
+        },
+        "id": "job:asset",
+        "kind": "job",
+        "label": "Produce game-ready asset",
+        "outcome": "An asset satisfying the game integration requirements.",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "boundary": {
+          "audience": "internal",
+          "location": "local",
+          "ownership": "nobodyworld"
+        },
+        "id": "task:validate",
+        "kind": "task",
+        "label": "Validate output",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "boundary": {
+          "audience": "internal",
+          "location": "local",
+          "ownership": "nobodyworld"
+        },
+        "id": "task:integrate",
+        "kind": "task",
+        "label": "Integrate into game",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "boundary": {
+          "audience": "internal",
+          "location": "local",
+          "ownership": "nobodyworld"
+        },
+        "id": "task:publish",
+        "kind": "task",
+        "label": "Release to players",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "boundary": {
+          "audience": "internal",
+          "location": "local",
+          "ownership": "third-party"
+        },
+        "id": "resource:blender",
+        "kind": "resource",
+        "label": "Blender",
+        "resourceType": "tool",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "boundary": {
+          "audience": "internal",
+          "location": "local",
+          "ownership": "nobodyworld"
+        },
+        "id": "resource:asset-forge",
+        "kind": "resource",
+        "label": "Asset Forge",
+        "resourceType": "repository",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "boundary": {
+          "audience": "internal",
+          "location": "local",
+          "ownership": "nobodyworld"
+        },
+        "id": "resource:game",
+        "kind": "resource",
+        "label": "Example game",
+        "resourceType": "repository",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "boundary": {
+          "audience": "public",
+          "location": "external",
+          "ownership": "third-party"
+        },
+        "id": "resource:player",
+        "kind": "resource",
+        "label": "Player",
+        "resourceType": "audience",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "decisionPolicy": "exclusive",
+        "id": "decision:route",
+        "kind": "decision",
+        "label": "Preferred provider ready?",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "task:use-forge",
+        "kind": "task",
+        "label": "Prepare with Asset Forge",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "task:use-blender",
+        "kind": "task",
+        "label": "Prepare with Blender",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      },
+      {
+        "id": "task:review-readiness",
+        "kind": "task",
+        "label": "Review unresolved readiness",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "terminal": true
+      },
+      {
+        "id": "join:asset-routes",
+        "joinPolicy": "any",
+        "kind": "join",
+        "label": "An asset is ready for validation",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "direction": "out",
+        "id": "port:asset-output",
+        "itemId": "job:asset",
+        "kind": "artifact",
+        "label": "Game-ready asset",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "answer": null,
+        "id": "question:forge-ready",
+        "prompt": "Has Asset Forge met these asset requirements?",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "valueType": "boolean",
+        "workItemId": "job:asset"
+      }
+    ],
+    "relations": [
+      {
+        "from": {
+          "itemId": "task:validate"
+        },
+        "id": "edge:validate-integrate",
+        "kind": "sequence",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "to": {
+          "itemId": "task:integrate"
+        }
+      },
+      {
+        "from": {
+          "itemId": "task:integrate"
+        },
+        "id": "edge:integrate-publish",
+        "kind": "sequence",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "to": {
+          "itemId": "task:publish"
+        }
+      },
+      {
+        "from": {
+          "itemId": "task:publish"
+        },
+        "id": "edge:publication-player",
+        "kind": "transfers",
+        "label": "Public release",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "to": {
+          "itemId": "resource:player"
+        }
+      },
+      {
+        "from": {
+          "itemId": "task:validate"
+        },
+        "id": "edge:validation-rework",
+        "kind": "rework",
+        "label": "Validation failed",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "to": {
+          "itemId": "job:asset"
+        }
+      },
+      {
+        "from": {
+          "itemId": "job:asset"
+        },
+        "id": "edge:choose-route",
+        "kind": "sequence",
+        "label": "Choose applicable route",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "to": {
+          "itemId": "decision:route"
+        }
+      },
+      {
+        "condition": {
+          "equals": true,
+          "questionId": "question:forge-ready"
+        },
+        "from": {
+          "itemId": "decision:route"
+        },
+        "id": "edge:ready-route",
+        "kind": "sequence",
+        "label": "Yes",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "to": {
+          "itemId": "task:use-forge"
+        }
+      },
+      {
+        "condition": {
+          "equals": false,
+          "questionId": "question:forge-ready"
+        },
+        "from": {
+          "itemId": "decision:route"
+        },
+        "id": "edge:alternative-route",
+        "kind": "sequence",
+        "label": "No — temporary alternative",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "to": {
+          "itemId": "task:use-blender"
+        }
+      },
+      {
+        "condition": {
+          "equals": null,
+          "questionId": "question:forge-ready"
+        },
+        "from": {
+          "itemId": "decision:route"
+        },
+        "id": "edge:unknown-route",
+        "kind": "sequence",
+        "label": "Unknown",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "to": {
+          "itemId": "task:review-readiness"
+        }
+      },
+      {
+        "from": {
+          "itemId": "task:use-forge"
+        },
+        "id": "edge:forge-join",
+        "kind": "sequence",
+        "label": "Output",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "to": {
+          "itemId": "join:asset-routes"
+        }
+      },
+      {
+        "from": {
+          "itemId": "task:use-blender"
+        },
+        "id": "edge:blender-join",
+        "kind": "sequence",
+        "label": "Output",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "to": {
+          "itemId": "join:asset-routes"
+        }
+      },
+      {
+        "from": {
+          "itemId": "join:asset-routes"
+        },
+        "id": "edge:joined-validation",
+        "kind": "sequence",
+        "label": "Same output requirements",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "to": {
+          "itemId": "task:validate"
+        }
+      }
+    ],
+    "requirements": [
+      {
+        "description": "Output is compatible with the selected game import contract.",
+        "id": "requirement:asset-output",
+        "kind": "output",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "workItemId": "job:asset"
+      },
+      {
+        "description": "Every provider route passes the same geometry, material and import checks.",
+        "id": "requirement:validation",
+        "kind": "acceptance",
+        "sourceRefs": [
+          "source:synthetic-asset-process"
+        ],
+        "workItemId": "job:asset"
+      }
+    ],
+    "templates": []
+  },
+  "scenarios": [
+    {
+      "assumptions": [],
+      "id": "scenario:current",
+      "kind": "current",
+      "label": "Current",
+      "operations": [],
+      "sourceRefs": [
+        "source:synthetic-asset-process"
+      ]
+    },
+    {
+      "assumptions": [
+        "Assume the readiness question has a positive answer. This is not scope-qualified evidence or current facts."
+      ],
+      "id": "scenario:target-route",
+      "kind": "target",
+      "label": "Preferred route (assumed)",
+      "operations": [
+        {
+          "answer": true,
+          "expected": null,
+          "questionId": "question:forge-ready",
+          "type": "question.answer"
+        }
+      ],
+      "sourceRefs": [
+        "source:synthetic-asset-process"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "source:synthetic-asset-process",
+      "kind": "synthetic",
+      "scope": "Tests representation and reasoning only; no real capability or execution claim.",
+      "title": "Owner-selected illustrative asset process"
+    }
+  ],
+  "views": [
+    {
+      "collapsedIds": [],
+      "id": "view:process",
+      "label": "Process",
+      "mode": "process",
+      "positions": [
+        {
+          "itemId": "job:asset",
+          "pinned": false,
+          "x": 72,
+          "y": 80
+        },
+        {
+          "itemId": "decision:route",
+          "pinned": false,
+          "x": 436,
+          "y": 80
+        },
+        {
+          "itemId": "task:review-readiness",
+          "pinned": false,
+          "x": 800,
+          "y": 80
+        },
+        {
+          "itemId": "task:use-blender",
+          "pinned": false,
+          "x": 800,
+          "y": 232
+        },
+        {
+          "itemId": "task:use-forge",
+          "pinned": false,
+          "x": 800,
+          "y": 384
+        },
+        {
+          "itemId": "join:asset-routes",
+          "pinned": false,
+          "x": 1164,
+          "y": 80
+        },
+        {
+          "itemId": "task:validate",
+          "pinned": false,
+          "x": 1528,
+          "y": 80
+        },
+        {
+          "itemId": "task:integrate",
+          "pinned": false,
+          "x": 1892,
+          "y": 80
+        },
+        {
+          "itemId": "task:publish",
+          "pinned": false,
+          "x": 2256,
+          "y": 80
+        },
+        {
+          "itemId": "resource:player",
+          "pinned": false,
+          "x": 2620,
+          "y": 80
+        }
+      ]
+    }
+  ],
+  "workspace": {
+    "id": "workspace:asset-routes",
+    "name": "Asset routes — current and target",
+    "purpose": "Synthetic process example: decisions, temporary local third-party alternative, shared validation, public outcome. No real provider qualification.",
+    "revision": 1
+  }
+}

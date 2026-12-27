@@ -1,0 +1,1444 @@
+{
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "nobodyworld.topology.context"
+    },
+    "formatVersion": {
+      "const": 1,
+      "type": "integer"
+    },
+    "readOnly": {
+      "const": true
+    },
+    "audience": {
+      "const": "private-owner-review"
+    },
+    "base": {
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "semanticSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "revision",
+        "semanticSHA256"
+      ],
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "whole",
+            "selection",
+            "impact"
+          ]
+        },
+        "selectedIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 5000,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "coverage": {
+          "enum": [
+            "whole-workspace",
+            "excerpt"
+          ]
+        },
+        "reviewQuestion": {
+          "type": "string",
+          "maxLength": 16000
+        }
+      },
+      "required": [
+        "mode",
+        "selectedIds",
+        "coverage",
+        "reviewQuestion"
+      ],
+      "additionalProperties": false
+    },
+    "model": {
+      "$ref": "core.schema.json#/$defs/model"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "core.schema.json#/$defs/source"
+      },
+      "maxItems": 2048
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "reason": {
+            "const": "outside-excerpt"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 5000,
+      "minItems": 0
+    },
+    "portfolioReview": {
+      "type": "object",
+      "required": [
+        "lens",
+        "label",
+        "ends",
+        "provenance",
+        "coverage",
+        "conflicts",
+        "findings",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lens": {
+          "enum": [
+            "all-connections",
+            "ops-backbone",
+            "game-creative",
+            "repository-ends",
+            "unknown-wiring"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "ends": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "portId",
+              "itemId",
+              "label",
+              "direction",
+              "kind",
+              "state",
+              "relationIds",
+              "otherItemIds",
+              "detail"
+            ],
+            "properties": {
+              "portId": {
+                "$ref": "#/$defs/id"
+              },
+              "itemId": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "direction": {
+                "enum": [
+                  "in",
+                  "out",
+                  "bidirectional"
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "file",
+                  "data",
+                  "artifact",
+                  "cli",
+                  "api",
+                  "event",
+                  "library",
+                  "human",
+                  "publication",
+                  "unknown"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "connected",
+                  "outside-scope",
+                  "unknown/unwired",
+                  "contract-review"
+                ]
+              },
+              "relationIds": {
+                "$ref": "#/$defs/ids"
+              },
+              "otherItemIds": {
+                "$ref": "#/$defs/ids"
+              },
+              "contractRef": {
+                "type": "string",
+                "maxLength": 1000
+              },
+              "detail": {
+                "$ref": "#/$defs/detail"
+              }
+            }
+          }
+        },
+        "provenance": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "itemId",
+              "sourceRefs",
+              "notRefreshed"
+            ],
+            "properties": {
+              "itemId": {
+                "$ref": "#/$defs/id"
+              },
+              "stableId": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "sourceRefs": {
+                "$ref": "#/$defs/ids"
+              },
+              "sourceKey": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "sourceRecordId": {
+                "$ref": "#/$defs/id"
+              },
+              "observedRevision": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "recordSHA256": {
+                "$ref": "#/$defs/sha"
+              },
+              "snapshotSHA256": {
+                "$ref": "#/$defs/sha"
+              },
+              "observedAt": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "notRefreshed": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "maxItems": 5000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sourceKey",
+              "coverage",
+              "itemIds",
+              "notRefreshedItemIds",
+              "detail"
+            ],
+            "properties": {
+              "sourceKey": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "coverage": {
+                "enum": [
+                  "partial",
+                  "complete-observation",
+                  "unknown"
+                ]
+              },
+              "snapshotId": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "observedAt": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "snapshotSHA256": {
+                "$ref": "#/$defs/sha"
+              },
+              "itemIds": {
+                "$ref": "#/$defs/ids"
+              },
+              "notRefreshedItemIds": {
+                "$ref": "#/$defs/ids"
+              },
+              "detail": {
+                "$ref": "#/$defs/detail"
+              }
+            }
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "maxItems": 25000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "collection",
+              "id",
+              "field",
+              "itemIds",
+              "local",
+              "incoming"
+            ],
+            "properties": {
+              "collection": {
+                "enum": [
+                  "items",
+                  "ports",
+                  "relations",
+                  "assignments",
+                  "requirements",
+                  "questions",
+                  "templates",
+                  "sources"
+                ]
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "itemIds": {
+                "$ref": "#/$defs/ids"
+              },
+              "local": {},
+              "incoming": {}
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "maxItems": 25000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "code",
+              "severity",
+              "title",
+              "detail",
+              "itemIds",
+              "sourceRefs",
+              "scope"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "severity": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "detail": {
+                "type": "string",
+                "maxLength": 16000
+              },
+              "itemIds": {
+                "$ref": "#/$defs/ids"
+              },
+              "sourceRefs": {
+                "$ref": "#/$defs/ids"
+              },
+              "scope": {
+                "type": "string",
+                "maxLength": 1000
+              }
+            }
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/detail"
+          }
+        }
+      }
+    },
+    "overlapReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "readOnly",
+        "decision",
+        "decisionBoundary",
+        "providerIds",
+        "providers",
+        "sharedCapabilities",
+        "uniqueCapabilities",
+        "interfaces",
+        "assignments",
+        "consumers",
+        "provenance",
+        "coverage",
+        "conflicts",
+        "pairs",
+        "classification",
+        "explanation",
+        "limitations",
+        "references"
+      ],
+      "properties": {
+        "readOnly": {
+          "const": true
+        },
+        "decision": {
+          "const": "not-made"
+        },
+        "decisionBoundary": {
+          "$ref": "#/$defs/detail"
+        },
+        "providerIds": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "providers": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "lifecycle",
+              "capabilities",
+              "sourceRefs",
+              "manualContext",
+              "lifecycleDetail"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "lifecycle": {
+                "enum": [
+                  "active",
+                  "planned",
+                  "frozen",
+                  "deprecated",
+                  "unknown"
+                ]
+              },
+              "capabilities": {
+                "$ref": "#/$defs/ids"
+              },
+              "sourceRefs": {
+                "$ref": "#/$defs/ids"
+              },
+              "lifecycleDetail": {
+                "$ref": "#/$defs/detail"
+              },
+              "manualContext": {
+                "type": "array",
+                "maxItems": 2048,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "sourceId",
+                    "kind",
+                    "scope"
+                  ],
+                  "properties": {
+                    "sourceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "kind": {
+                      "const": "manual"
+                    },
+                    "scope": {
+                      "type": "string",
+                      "maxLength": 16000
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sharedCapabilities": {
+          "type": "array",
+          "maxItems": 3200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capabilityId",
+              "providerIds"
+            ],
+            "properties": {
+              "capabilityId": {
+                "$ref": "#/$defs/id"
+              },
+              "providerIds": {
+                "$ref": "#/$defs/ids"
+              }
+            }
+          }
+        },
+        "uniqueCapabilities": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "providerId",
+              "capabilityIds"
+            ],
+            "properties": {
+              "providerId": {
+                "$ref": "#/$defs/id"
+              },
+              "capabilityIds": {
+                "$ref": "#/$defs/ids"
+              }
+            }
+          }
+        },
+        "interfaces": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "$ref": "core.schema.json#/$defs/port"
+          }
+        },
+        "assignments": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "$ref": "core.schema.json#/$defs/assignment"
+          }
+        },
+        "consumers": {
+          "type": "array",
+          "maxItems": 20000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "providerId",
+              "consumerId",
+              "relationId",
+              "kind",
+              "sourceRefs"
+            ],
+            "properties": {
+              "providerId": {
+                "$ref": "#/$defs/id"
+              },
+              "consumerId": {
+                "$ref": "#/$defs/id"
+              },
+              "relationId": {
+                "$ref": "#/$defs/id"
+              },
+              "kind": {
+                "enum": [
+                  "provides",
+                  "transfers",
+                  "consumes",
+                  "depends-on"
+                ]
+              },
+              "sourceRefs": {
+                "$ref": "#/$defs/ids"
+              },
+              "condition": {
+                "$ref": "core.schema.json#/$defs/condition"
+              }
+            }
+          }
+        },
+        "provenance": {
+          "$ref": "#/properties/portfolioReview/properties/provenance"
+        },
+        "coverage": {
+          "$ref": "#/properties/portfolioReview/properties/coverage"
+        },
+        "conflicts": {
+          "$ref": "#/properties/portfolioReview/properties/conflicts"
+        },
+        "pairs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 496,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "providerIds",
+              "sharedCapabilities",
+              "sharedInterfaces",
+              "sameWorkIds",
+              "sameConsumerIds",
+              "producedRoleIds",
+              "classification",
+              "evidenceClassification",
+              "explanation",
+              "limitations"
+            ],
+            "properties": {
+              "providerIds": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "sharedCapabilities": {
+                "$ref": "#/$defs/ids"
+              },
+              "sameWorkIds": {
+                "$ref": "#/$defs/ids"
+              },
+              "sameConsumerIds": {
+                "$ref": "#/$defs/ids"
+              },
+              "producedRoleIds": {
+                "$ref": "#/$defs/ids"
+              },
+              "sharedInterfaces": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "contractRef",
+                    "kind",
+                    "direction",
+                    "portIds"
+                  ],
+                  "properties": {
+                    "contractRef": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000
+                    },
+                    "kind": {
+                      "enum": [
+                        "file",
+                        "data",
+                        "artifact",
+                        "cli",
+                        "api",
+                        "event",
+                        "library",
+                        "human",
+                        "publication",
+                        "unknown"
+                      ]
+                    },
+                    "direction": {
+                      "enum": [
+                        "in",
+                        "out",
+                        "bidirectional"
+                      ]
+                    },
+                    "portIds": {
+                      "$ref": "#/$defs/ids"
+                    }
+                  }
+                }
+              },
+              "classification": {
+                "$ref": "#/$defs/overlapClassification"
+              },
+              "evidenceClassification": {
+                "$ref": "#/$defs/overlapClassification"
+              },
+              "explanation": {
+                "$ref": "#/$defs/detail"
+              },
+              "limitations": {
+                "type": "array",
+                "maxItems": 128,
+                "items": {
+                  "$ref": "#/$defs/detail"
+                }
+              }
+            }
+          }
+        },
+        "classification": {
+          "$ref": "#/$defs/overlapClassification"
+        },
+        "explanation": {
+          "$ref": "#/$defs/detail"
+        },
+        "limitations": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/detail"
+          }
+        },
+        "references": {
+          "$ref": "#/properties/references"
+        }
+      }
+    },
+    "omissions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "privacy",
+              "size",
+              "unselected",
+              "unsupported"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "kind",
+          "count",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 128,
+      "minItems": 0
+    },
+    "scenarioReview": {
+      "type": "object",
+      "properties": {
+        "scenario": {
+          "$ref": "core.schema.json#/$defs/scenario"
+        },
+        "scenarioSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "baseline": {
+          "type": "object",
+          "properties": {
+            "workspaceId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "semanticSHA256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "workspaceId",
+            "revision",
+            "semanticSHA256"
+          ],
+          "additionalProperties": false
+        },
+        "baselineSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "projectedIdentity": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "workspaceId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+                },
+                "revision": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "semanticSHA256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "workspaceId",
+                "revision",
+                "semanticSHA256"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "current",
+            "ready",
+            "stale"
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16000
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16000
+              },
+              "differences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "collection": {
+                      "enum": [
+                        "items",
+                        "ports",
+                        "relations",
+                        "assignments",
+                        "requirements",
+                        "questions",
+                        "templates"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+                    },
+                    "change": {
+                      "enum": [
+                        "added",
+                        "changed",
+                        "removed"
+                      ]
+                    },
+                    "before": {},
+                    "after": {},
+                    "key": {
+                      "type": "string",
+                      "maxLength": 180
+                    },
+                    "affectedIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+                      },
+                      "maxItems": 5000
+                    },
+                    "sourceRefs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+                      },
+                      "maxItems": 5000
+                    }
+                  },
+                  "required": [
+                    "collection",
+                    "id",
+                    "change",
+                    "key",
+                    "affectedIds",
+                    "sourceRefs"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 25000
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "differences"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 8
+        },
+        "affectedIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 5000
+        },
+        "sourceRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 5000
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/source"
+          },
+          "maxItems": 2048
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16000
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16000
+              },
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 16000
+                    },
+                    "message": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 16000
+                    },
+                    "path": {
+                      "type": "string"
+                    },
+                    "ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+                      },
+                      "maxItems": 5000
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "path"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 101
+              },
+              "operationIndex": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "operation": {
+                "$ref": "core.schema.json#/$defs/operation"
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "issues"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 100
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000
+          },
+          "maxItems": 100
+        },
+        "selectedDifferenceKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 180
+          },
+          "maxItems": 2000
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "reason": {
+                "const": "outside-excerpt"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 5000,
+          "minItems": 0
+        }
+      },
+      "required": [
+        "scenario",
+        "scenarioSHA256",
+        "baseline",
+        "baselineSHA256",
+        "projectedIdentity",
+        "status",
+        "statement",
+        "groups",
+        "affectedIds",
+        "sourceRefs",
+        "sources",
+        "diagnostics",
+        "limitations",
+        "selectedDifferenceKeys",
+        "references"
+      ],
+      "additionalProperties": false
+    },
+    "templateReview": {
+      "type": "object",
+      "properties": {
+        "instanceId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "templateId": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+        },
+        "baseRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "baseDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "candidateRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "candidateDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "baseline": {
+          "type": "object",
+          "properties": {
+            "workspaceId": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "semanticSHA256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "workspaceId",
+            "revision",
+            "semanticSHA256"
+          ],
+          "additionalProperties": false
+        },
+        "baselineSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "receiptSHA256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "mapping": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "collection": {
+                "enum": [
+                  "items",
+                  "ports",
+                  "relations",
+                  "assignments",
+                  "requirements",
+                  "questions",
+                  "templates",
+                  "sources"
+                ]
+              },
+              "templateRecordId": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+              },
+              "instanceRecordId": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+              },
+              "sourceSHA256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "collection",
+              "templateRecordId",
+              "instanceRecordId"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 5000
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 16000
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 16000
+              },
+              "differences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string",
+                      "maxLength": 16000
+                    },
+                    "collection": {
+                      "enum": [
+                        "items",
+                        "ports",
+                        "relations",
+                        "assignments",
+                        "requirements",
+                        "questions",
+                        "templates",
+                        "sources"
+                      ]
+                    },
+                    "templateRecordId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+                    },
+                    "instanceRecordId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+                    },
+                    "state": {
+                      "enum": [
+                        "incoming-change",
+                        "local-override",
+                        "already-matches-candidate",
+                        "conflict",
+                        "incoming-addition",
+                        "incoming-removal"
+                      ]
+                    },
+                    "eligible": {
+                      "type": "boolean"
+                    },
+                    "base": {},
+                    "local": {},
+                    "incoming": {},
+                    "affectedIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+                      },
+                      "maxItems": 5000
+                    },
+                    "sourceRefs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+                      },
+                      "maxItems": 5000
+                    },
+                    "qualificationStripped": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "collection",
+                    "templateRecordId",
+                    "instanceRecordId",
+                    "state",
+                    "eligible",
+                    "base",
+                    "local",
+                    "incoming",
+                    "affectedIds",
+                    "sourceRefs",
+                    "qualificationStripped"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 5000
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "differences"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 8
+        },
+        "localOverrides": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 16000
+          },
+          "maxItems": 5000
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 16000
+          },
+          "maxItems": 5000
+        },
+        "affectedIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+          },
+          "maxItems": 5000
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/source"
+          },
+          "maxItems": 2048
+        },
+        "candidateSources": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/source"
+          },
+          "maxItems": 2048
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 16000
+          },
+          "maxItems": 30
+        },
+        "selectedDifferenceKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 16000
+          },
+          "maxItems": 5000
+        }
+      },
+      "required": [
+        "instanceId",
+        "templateId",
+        "baseRevision",
+        "baseDigest",
+        "candidateRevision",
+        "candidateDigest",
+        "baseline",
+        "baselineSHA256",
+        "receiptSHA256",
+        "mapping",
+        "groups",
+        "localOverrides",
+        "conflicts",
+        "affectedIds",
+        "sources",
+        "candidateSources",
+        "limitations",
+        "selectedDifferenceKeys"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "readOnly",
+    "audience",
+    "base",
+    "scope",
+    "model",
+    "sources",
+    "references",
+    "omissions"
+  ],
+  "$defs": {
+    "overlapClassification": {
+      "enum": [
+        "intentional-alternative",
+        "active-overlap",
+        "historical/frozen-overlap",
+        "capability-only-similarity",
+        "unknown/incomplete"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9:._-]{0,159}$"
+    },
+    "ids": {
+      "type": "array",
+      "maxItems": 10000,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "detail": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    }
+  },
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nobodyworld.invalid/topology/context.schema.json",
+  "$comment": "Topology product candidate v1. No organization authority or execution permission."
+}

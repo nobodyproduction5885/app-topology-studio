@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash,randomUUID} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+if(Number(process.versions.node.split('.')[0])!==24){console.error('Build requires Node 24.x; nothing was installed.');process.exit(5);}
+const hash=b=>createHash('sha256').update(b).digest('hex');
+async function walk(dir){let rows=[];for(const ent of(await fs.readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){if(ent.isSymbolicLink())throw new Error('Source links are not allowed.');const p=path.join(dir,ent.name);if(ent.isDirectory())rows.push(...await walk(p));else rows.push(p);}return rows;}
+async function verifyTools(){const inv=JSON.parse(await fs.readFile(path.join(root,'TOOLCHAIN-INVENTORY.json'),'utf8'));const rows=Array.isArray(inv)?inv:inv.files;if(rows.length!==248) throw new Error('Unexpected source edition tool set');for(const r of rows){const b=await fs.readFile(path.join(root,r.path));if(hash(b)!==(r.sha256??r.SHA256)||b.length!==(r.bytes??r.size??r.sizeBytes))throw new Error('Tool identity mismatch: '+r.path);}return rows.length;}
+const artifacts=path.join(root,'.artifacts');await fs.mkdir(artifacts,{recursive:true});const stage=await fs.mkdtemp(path.join(artifacts,'build-'));const compiled=path.join(stage,'compiled');
+try{
+ const toolFiles=await verifyTools();const args=[path.join(root,'tooling/typescript/lib/tsc.js'),'-p',path.join(root,'tsconfig.json'),'--outDir',compiled];const cp=spawnSync(process.execPath,args,{cwd:root,encoding:'utf8'});process.stdout.write(cp.stdout??'');process.stderr.write(cp.stderr??'');if(cp.status!==0)throw new Error('TypeScript compilation failed.');
+ const web=path.join(stage,'web'),cli=path.join(stage,'cli');await fs.mkdir(web);await fs.mkdir(cli);
+ const aliases={'react':'@react','react-dom/client':'@react-dom'};const modules=new Map();
+ async function visit(filename){let full=filename;if(!path.extname(full))full+='.js';const id=path.relative(compiled,full).split(path.sep).join('/');if(modules.has(id))return id;const code=await fs.readFile(full,'utf8');const mapping={};modules.set(id,{code,mapping,json:full.endsWith('.json')});if(!full.endsWith('.json')){for(const match of code.matchAll(/\brequire\(["']([^"']+)["']\)/g)){const spec=match[1];if(aliases[spec])mapping[spec]=aliases[spec];else if(spec.startsWith('.'))mapping[spec]=await visit(path.resolve(path.dirname(full),spec));else throw new Error('Unreviewed browser dependency '+spec);}}return id;}
+ const entry=await visit(path.join(compiled,'src/ui/main.js'));
+ const productVersion=JSON.parse(await fs.readFile(path.join(root,'package.json'),'utf8')).version;
+ const bundleFor=entry=>`/* Topology Studio ${productVersion}; static modules, no eval. */\n(()=>{\n'use strict';\nconst factories={\n${[...modules].map(([id,r])=>JSON.stringify(id)+':function(module,exports,require){\n'+(r.json?'module.exports='+r.code.trim()+';':r.code)+'\n}').join(',\n')}\n};\nconst maps=${JSON.stringify(Object.fromEntries([...modules].map(([id,r])=>[id,r.mapping])))};\nconst cache={};\nfunction load(id){if(id==='@react')return window.TopologyReact;if(id==='@react-dom')return window.TopologyReactDOM;if(cache[id])return cache[id].exports;if(!factories[id])throw new Error('Missing application module '+id);const module={exports:{}};cache[id]=module;factories[id](module,module.exports,spec=>load(maps[id][spec]));return module.exports;}\nload(${JSON.stringify(entry)});\n})();\n`;
+ const vendor=path.join(root,'vendor/react');const react=await fs.readFile(path.join(vendor,'6540.51c00e890179a4832552.js'),'utf8');const dom=await fs.readFile(path.join(vendor,'961.29c067b15a524e556eed.js'),'utf8');
+ const runtime=`/* Real unmodified React 18.2.0 / ReactDOM 18.2.0 / scheduler 0.23.0. See licenses. */\n${react}\n${dom}\n(()=>{const factories=Object.assign({},...(self.webpackChunk_jupyterlab_application_top||[]).map(x=>x[1]));const cache={};function req(id){if(id===44914)id=96540;if(cache[id])return cache[id].exports;if(!factories[id])throw new Error('Missing pinned React module '+id);const m={exports:{}};cache[id]=m;factories[id](m,m.exports,req);return m.exports;}window.TopologyReact=req(96540);window.TopologyReactDOM=req(40961);})();\n`;
+ const workerEntries=[];
+ for(const kind of ['analysis','layout'])workerEntries.push([kind,await visit(path.join(compiled,`src/ui/${kind}-worker.js`))]);
+ for(const [kind,workerEntry] of workerEntries)await fs.writeFile(path.join(web,`${kind}-worker.js`),bundleFor(workerEntry));
+ const bundle=bundleFor(entry);
+ await fs.writeFile(path.join(web,'runtime-react.js'),runtime);await fs.writeFile(path.join(web,'app.js'),bundle);for(const f of ['styles.css','index.html'])await fs.copyFile(path.join(root,'src/ui',f),path.join(web,f));
+ await fs.writeFile(path.join(cli,'main.cjs'),"#!/usr/bin/env node\nrequire('../compiled/src/cli/main.js');\n");
+ const sourceFiles=[];for(const dir of ['src','contracts','scripts','fixtures','tests'])for(const f of await walk(path.join(root,dir)))sourceFiles.push({path:path.relative(root,f).split(path.sep).join('/'),sha256:hash(await fs.readFile(f))});for(const name of ['package.json','tsconfig.json','TOOLCHAIN-INVENTORY.json'])sourceFiles.push({path:name,sha256:hash(await fs.readFile(path.join(root,name)))});sourceFiles.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0);
+ const built=[];for(const f of await walk(stage))built.push({path:path.relative(stage,f).split(path.sep).join('/'),sha256:hash(await fs.readFile(f)),bytes:(await fs.stat(f)).size});
+ const record={format:'topology-build-record',version:1,node:process.versions.node,platform:process.platform,typescript:'5.8.3',react:'18.2.0',toolFiles,sourceDigest:hash(JSON.stringify(sourceFiles)),sources:sourceFiles,files:built,scope:'Offline custom-source edition; not canonical template/private UI integration.'};await fs.writeFile(path.join(stage,'build-record.json'),JSON.stringify(record,null,2)+'\n');
+ const target=path.join(root,'dist');let old;try{const st=await fs.lstat(target);if(st.isSymbolicLink()||!st.isDirectory())throw new Error('Refusing unsafe dist target.');const existing=JSON.parse(await fs.readFile(path.join(target,'build-record.json'),'utf8'));if(existing.format!=='topology-build-record')throw new Error('Unowned dist directory.');old=path.join(artifacts,'previous-dist-'+randomUUID());await fs.rename(target,old);}catch(e){if(e.code!=='ENOENT')throw e;}
+ await fs.rename(stage,target);if(old)await fs.rm(old,{recursive:true});console.log(JSON.stringify({status:'PASS',node:record.node,sourceDigest:record.sourceDigest,compiledFiles:built.length,webModules:modules.size,toolFiles},null,2));
+}catch(e){console.error(e.message);console.error('Failed staging directory retained:',stage);process.exitCode=1;}

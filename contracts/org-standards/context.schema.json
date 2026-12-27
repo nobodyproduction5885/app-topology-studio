@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nobodyworld:org-standards:context:1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "format": {
+      "const": "nobodyworld-standards-context-v1"
+    },
+    "snapshot_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "audience": {
+      "const": "private-owner-review"
+    },
+    "read_only": {
+      "const": true
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "include_proposals": {
+      "type": "boolean"
+    },
+    "requested_kinds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "maxItems": 2048
+    },
+    "effective_standard_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "maxItems": 2048
+    },
+    "authority": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "maxItems": 2048
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning"
+            ]
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "maxItems": 2048
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "records",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 2048
+    }
+  },
+  "required": [
+    "schema_version",
+    "format",
+    "snapshot_sha256",
+    "audience",
+    "read_only",
+    "scope",
+    "include_proposals",
+    "requested_kinds",
+    "effective_standard_ids",
+    "authority",
+    "records",
+    "findings"
+  ],
+  "additionalProperties": false
+}

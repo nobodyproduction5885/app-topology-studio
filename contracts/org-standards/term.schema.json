@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nobodyworld:org-standards:term:1",
+  "title": "Nobodyworld term record v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^NW-[A-Z]+-[0-9]{4}$",
+      "maxLength": 40
+    },
+    "kind": {
+      "const": "term"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "observed",
+        "proposed",
+        "accepted",
+        "deprecated",
+        "superseded"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "owner": {
+      "type": "string",
+      "const": "Nobodyworld"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^NW-[A-Z]+-[0-9]{4}$",
+        "maxLength": 40
+      },
+      "minItems": 0,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^NW-[A-Z]+-[0-9]{4}$",
+        "maxLength": 40
+      },
+      "minItems": 0,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "acceptance": {
+      "type": "object",
+      "properties": {
+        "actor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "payload_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "actor",
+        "evidence",
+        "payload_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "definition": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "not_to_be_confused_with": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4000
+      },
+      "minItems": 0,
+      "maxItems": 256,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "status",
+    "title",
+    "summary",
+    "owner",
+    "sources",
+    "refs",
+    "definition",
+    "not_to_be_confused_with"
+  ],
+  "additionalProperties": false
+}

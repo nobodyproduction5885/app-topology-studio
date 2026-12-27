@@ -1,0 +1,61 @@
+{
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "nobodyworld.topology"
+    },
+    "formatVersion": {
+      "const": 1,
+      "type": "integer"
+    },
+    "workspace": {
+      "$ref": "core.schema.json#/$defs/workspaceMeta"
+    },
+    "model": {
+      "$ref": "core.schema.json#/$defs/model"
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "$ref": "core.schema.json#/$defs/scenario"
+      },
+      "maxItems": 100
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "core.schema.json#/$defs/source"
+      },
+      "maxItems": 2048
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "$ref": "core.schema.json#/$defs/view"
+      },
+      "maxItems": 100
+    },
+    "extensions": {
+      "type": "object",
+      "maxProperties": 50,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
+      },
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "format",
+    "formatVersion",
+    "workspace",
+    "model",
+    "scenarios",
+    "sources",
+    "views",
+    "extensions"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.nobodyworld.invalid/topology/workspace.schema.json",
+  "$comment": "Topology product candidate v1. No organization authority or execution permission."
+}
