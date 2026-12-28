@@ -6,8 +6,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 const load=n=>require(path.join(root,'dist/compiled/src/core',n+'.js'));
 const L=load('portfolio-lenses'),E=load('context'),I=load('import'),J=load('json'),M=load('model'),S=load('schema');
-const native=()=>JSON.parse(fs.readFileSync(path.join(root,'examples/nobodyworld-portfolio.topology.json'),'utf8'));
-const snapshot=n=>fs.readFileSync(path.join(root,`fixtures/portfolio/snapshot-${n}.json`),'utf8');
+const {native,snapshot}=require('../helpers/portfolio.cjs');
 const ops=['demo-workflow','demo-command-tools','demo-build-packages','demo-packages'];
 const key=JSON.parse(snapshot('a')).snapshot.sourceKey;
 const stable=n=>'github:Nobodyworld/'+n;
@@ -22,7 +21,7 @@ test('all five pure lenses leave complete workspace bytes, revision and semantic
 
 test('Ops preset finds exactly four native repositories from source identity and invents no consumer relations',()=>{
   const view=L.projectPortfolioLens(native(),{lens:'ops-backbone'});
-  assert.deepEqual(view.items.map(i=>i.label).sort(),ops);assert.equal(view.ports.length,5);assert.deepEqual(view.relations,[]);
+  assert.deepEqual(view.items.map(i=>i.label).sort(),[...ops].sort());assert.equal(view.ports.length,5);assert.deepEqual(view.relations,[]);
   assert.ok(view.ends.every(e=>e.state==='unknown/unwired'));assert.ok(view.findings.filter(f=>f.code==='UNUSED_OUTPUT').every(f=>f.severity==='info'));
   assert.ok(view.provenance.every(p=>p.stableId&&p.observedRevision));
 });
@@ -62,7 +61,7 @@ test('contract review requires matching known endpoint identities and item-only 
   const w=native();delete w.model.relations[0].from.portId;const view=L.projectPortfolioLens(w,{lens:'repository-ends'});assert.equal(view.ends.find(e=>e.portId==='port:planet:pmworld').state,'unknown/unwired');assert.equal(view.ends.find(e=>e.portId==='port:entity:pmworld').state,'contract-review');
 });
 
-test('Unknown Wiring carries real partial retention, both conflict values and coverage into subsystem Copy',async()=>{
+test('Unknown Wiring carries partial retention, both conflict values and coverage into subsystem Copy',async()=>{
   let w=(await I.prepareImport(snapshot('a'))).workspace;w=(await I.prepareImport(snapshot('b'),{base:w,mode:'update'})).workspace;
   const packages=itemId(w,'demo-packages'),toolkit=itemId(w,'demo-command-tools');w.model.items.find(i=>i.id===packages).notes='Owner local description';
   w=(await I.prepareImport(snapshot('conflict'),{base:w,mode:'update'})).workspace;
