@@ -42,17 +42,13 @@ function layoutComponent(ids:string[],itemsById:Map<string,Item>,edges:{from:str
 export function computeLayout(w:Workspace,mode:'process'|'connections'):Position[]{
   const all=visibleItems(w,mode),ids=new Set(all.map(i=>i.id)),edges=layoutEdges(w,mode,ids),byId=new Map(all.map(i=>[i.id,i]));
   const components=weakComponents(all,edges).map(ids=>({ids,...layoutComponent(ids,byId,edges,w)}));
-  // Isolated nodes have no inter-component edges to route through the gutters.
-  const isolated=components.every(component=>component.positions.length===1);
-  const gapX=isolated?NODE_GAP_X:COMPONENT_GAP_X;
-  const gapY=isolated?NODE_GAP_Y:COMPONENT_GAP_Y;
-  const totalArea=components.reduce((sum,c)=>sum+(c.width+gapX)*(c.height+gapY),0);
+  const totalArea=components.reduce((sum,c)=>sum+(c.width+COMPONENT_GAP_X)*(c.height+COMPONENT_GAP_Y),0);
   const targetWidth=Math.max(1200,Math.min(4200,Math.ceil(Math.sqrt(Math.max(totalArea,1))*1.45)));
   const output:Position[]=[];let x=72,y=80,rowHeight=0;
   for(const component of components){
-    if(x>72&&x+component.width>targetWidth){x=72;y+=rowHeight+gapY;rowHeight=0;}
+    if(x>72&&x+component.width>targetWidth){x=72;y+=rowHeight+COMPONENT_GAP_Y;rowHeight=0;}
     for(const p of component.positions)output.push({...p,x:p.x+x,y:p.y+y});
-    x+=component.width+gapX;rowHeight=Math.max(rowHeight,component.height);
+    x+=component.width+COMPONENT_GAP_X;rowHeight=Math.max(rowHeight,component.height);
   }
   const view=w.views.find(v=>v.mode===mode);for(const p of view?.positions??[]){const i=output.findIndex(q=>q.itemId===p.itemId);if(p.pinned&&i>=0)output[i]=clone(p);}
   return output;

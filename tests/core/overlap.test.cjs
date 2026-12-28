@@ -1,13 +1,14 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
 const path=require('node:path');
 const root=path.resolve(__dirname,'../..');
 const load=n=>require(path.join(root,'dist/compiled/src/core',n+'.js'));
 const O=load('overlap'),E=load('context'),I=load('import'),J=load('json'),M=load('model'),S=load('schema');
-const {native,snapshot:sampleSnapshot}=require('./portfolio-fixtures.cjs');
-const names=['demo-score','demo-rules','demo-command-tools','demo-workflow'];
-const providerIds=names.map(n=>'repo:'+n);
+const native=()=>JSON.parse(fs.readFileSync(path.join(root,'examples/nobodyworld-portfolio.topology.json'),'utf8'));
+const names=['dev-error-scoreboard','dev-dependency-governor','demo-command-tools','demo-workflow'];
+const realIds=names.map(n=>'repo:'+n);
 const key='synthetic:overlap-review';
 const freeze=value=>{if(value&&typeof value==='object'){Object.freeze(value);Object.values(value).forEach(freeze);}return value;};
 async function synthetic(count=2){
@@ -22,8 +23,8 @@ function work(w){w.model.items.push({id:'work:synthetic',kind:'job',label:'Synth
 function assign(w,id,providerId,roles,temporary){w.model.assignments.push({id,workItemId:'work:synthetic',providerId,roles,readiness:'unknown',scope:'Synthetic design evidence only',conditionQuestionIds:[],evidenceRefs:[],sourceRefs:[],...(temporary?{temporary}:{})});}
 
 test('overlap projection is deterministic across selection order and leaves frozen source bytes and semantic identity unchanged',async()=>{
-  const {w,ids:providerIds}=await synthetic(4),before=J.canonical(w),identity=await J.identity(w);freeze(w);
-  const a=review(w,providerIds),b=review(w,[...providerIds].reverse());assert.equal(J.canonical(a),J.canonical(b));assert.equal(J.canonical(w),before);assert.deepEqual(await J.identity(w),identity);
+  const {w,ids:realIds}=await synthetic(4),before=J.canonical(w),identity=await J.identity(w);freeze(w);
+  const a=review(w,realIds),b=review(w,[...realIds].reverse());assert.equal(J.canonical(a),J.canonical(b));assert.equal(J.canonical(w),before);assert.deepEqual(await J.identity(w),identity);
   assert.equal(a.readOnly,true);assert.equal(a.decision,'not-made');assert.match(a.decisionBoundary,/does not select providers/);
 });
 
@@ -96,14 +97,14 @@ test('unknown lifecycle cannot become active overlap and mixed pair evidence can
   w.model.items.find(i=>i.id===ids[0]).lifecycle='unknown';assert.equal(review(w,ids.slice(0,2)).classification,'unknown/incomplete');
 });
 
-test('demo portfolio preserves manual frozen provenance, all 16 unique capabilities and unknown wiring',async()=>{
-  const w=native(),result=review(w,providerIds);assert.equal(result.providers.length,4);assert.equal(result.pairs.length,6);assert.equal(result.classification,'unknown/incomplete');assert.deepEqual(result.sharedCapabilities,[]);assert.equal(result.uniqueCapabilities.flatMap(p=>p.capabilityIds).length,16);assert.equal(result.interfaces.length,3);assert.deepEqual(result.consumers,[]);assert.deepEqual(result.assignments,[]);
-  for(const name of names.slice(0,2)){const p=result.providers.find(p=>p.label===name);assert.equal(p.lifecycle,'frozen');assert.equal(p.manualContext[0].sourceId,'source:synthetic-note');assert.match(p.manualContext[0].scope,/not GitHub archive state/);assert.match(p.lifecycleDetail,/not GitHub archive-state evidence/);assert.ok(result.provenance.some(v=>v.itemId===p.id&&v.stableId==='github:Nobodyworld/'+name&&v.observedRevision));}
+test('real Scoreboard/Governor/Toolkit/W reference preserves manual frozen provenance, all16 unique capabilities and unknown wiring',async()=>{
+  const w=native(),result=review(w,realIds);assert.equal(result.providers.length,4);assert.equal(result.pairs.length,6);assert.equal(result.classification,'unknown/incomplete');assert.deepEqual(result.sharedCapabilities,[]);assert.equal(result.uniqueCapabilities.flatMap(p=>p.capabilityIds).length,16);assert.equal(result.interfaces.length,3);assert.deepEqual(result.consumers,[]);assert.deepEqual(result.assignments,[]);
+  for(const name of names.slice(0,2)){const p=result.providers.find(p=>p.label===name);assert.equal(p.lifecycle,'frozen');assert.equal(p.manualContext[0].sourceId,'source:owner-portfolio-2026-09-29');assert.match(p.manualContext[0].scope,/not GitHub archive state/);assert.match(p.lifecycleDetail,/not GitHub archive-state evidence/);assert.ok(result.provenance.some(v=>v.itemId===p.id&&v.stableId==='github:Nobodyworld/'+name&&v.observedRevision));}
   assert.ok(result.pairs.every(p=>p.evidenceClassification==='unknown/incomplete'));assert.equal(w.model.relations.length,2);
 });
 
-test('demo imported snapshot retains stable provenance, partial coverage and manual frozen sources in bounded Copy',async()=>{
-  const snapshot=sampleSnapshot('b'),w=(await I.prepareImport(snapshot)).workspace;
+test('real imported snapshot retains stable provenance, partial coverage and manual frozen sources in bounded Copy',async()=>{
+  const snapshot=fs.readFileSync(path.join(root,'fixtures/portfolio/snapshot-b.json'),'utf8'),w=(await I.prepareImport(snapshot)).workspace;
   const ids=w.model.items.filter(i=>names.includes(i.label)).map(i=>i.id),packet=await E.exportContext(w,{overlap:true,selectedIds:ids,question:'What remains uniquely supported?'});
   assert.equal(packet.model.items.length,4);assert.equal(packet.overlapReview.classification,'unknown/incomplete');assert.equal(packet.overlapReview.uniqueCapabilities.flatMap(p=>p.capabilityIds).length,16);assert.ok(packet.overlapReview.coverage.every(c=>c.coverage==='partial'));
   for(const name of names.slice(0,2)){const provider=packet.overlapReview.providers.find(p=>p.label===name);assert.equal(provider.lifecycle,'frozen');assert.ok(provider.manualContext.some(s=>s.scope.includes('not GitHub archive state')));assert.ok(packet.sources.some(s=>s.kind==='manual'&&provider.sourceRefs.includes(s.id)));}
