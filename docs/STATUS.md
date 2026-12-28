@@ -21,3 +21,7 @@ Run `python scripts/check-public-source.py` with Python 3.10 or later for an off
 ## Reporting results
 
 Record the commit, operating system, tool versions, exact command and observed output. Distinguish source checks from interactive use, installation and release qualification. Mark checks that require unavailable inputs as unverified.
+
+## Historical portfolio tests
+
+The overlap and portfolio lens tests reference `examples/nobodyworld-portfolio.topology.json`, `fixtures/portfolio/snapshot-a.json` and `fixtures/portfolio/snapshot-b.json`. The public checkout omits these historical inputs. Reproducing the provenance and comparison checks requires the original, authorized snapshots. Keep the full suite open until those inputs are available.

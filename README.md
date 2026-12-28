@@ -26,8 +26,10 @@ Use Node 24.18 or a compatible later 24.x release and npm. See [package scripts]
 npm ci --ignore-scripts
 npm run prepare:tools
 npm run build
-npm test
+node --test tests/core/portfolio-scale-layout.test.cjs tests/core/worker-scale.test.cjs
 ```
+
+The selected scale tests use the bundled synthetic data. The full test suite also needs [three historical portfolio files](docs/STATUS.md#historical-portfolio-tests) absent from this edition.
 
 Run the tool preparation step after installation. Keep the compiler and browser automation tools separate.
 
