@@ -25,11 +25,10 @@ Use Node 24.18 or a compatible later 24.x release and npm. See [package scripts]
 ```sh
 npm ci --ignore-scripts
 npm run prepare:tools
-npm run build
-node --test tests/core/portfolio-scale-layout.test.cjs tests/core/worker-scale.test.cjs
+npm run validate
 ```
 
-The selected scale tests use the bundled synthetic data. The full test suite also needs [three historical portfolio files](docs/STATUS.md#historical-portfolio-tests) absent from this edition.
+The engineering check builds the application and runs the core and CLI suites. It includes [synthetic portfolio tests](docs/STATUS.md#historical-portfolio-tests) for incomplete observations, conflicts, manual lifecycle notes and connections.
 
 Run the tool preparation step after installation. Keep the compiler and browser automation tools separate.
 

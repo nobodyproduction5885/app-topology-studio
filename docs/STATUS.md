@@ -24,4 +24,6 @@ Record the commit, operating system, tool versions, exact command and observed o
 
 ## Historical portfolio tests
 
-The overlap and portfolio lens tests reference `examples/nobodyworld-portfolio.topology.json`, `fixtures/portfolio/snapshot-a.json` and `fixtures/portfolio/snapshot-b.json`. The public checkout omits these historical inputs. Reproducing the provenance and comparison checks requires the original, authorized snapshots. Keep the full suite open until those inputs are available.
+The public suite uses [fictional inputs](../tests/helpers/portfolio.cjs) to exercise native workspaces and four import steps. It checks stale observations, local edits, frozen lifecycle notes, named ports and export privacy. The preset identifiers are part of the test contract. None of the simulated revisions, dates or observations are evidence about an actual repository.
+
+To replay the same assertions on authorized historical inputs, use an isolated offline checkout. Supply `examples/nobodyworld-portfolio.topology.json` and `fixtures/portfolio/snapshot-{a,b,conflict,partial}.json`. Set `TOPOLOGY_PORTFOLIO_HISTORY=1` for the test process and run `npm run validate`. Missing files fail this mode. Keep these files out of source control. This replay remains unverified.
