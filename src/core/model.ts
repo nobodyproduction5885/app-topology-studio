@@ -89,7 +89,11 @@ export async function assertWorkspace(value: unknown): Promise<Workspace> {
 export function currentAssignment(w: Workspace, itemId: string, role: 'current'|'preferred' = 'current'): Assignment | undefined { return w.model.assignments.find(a=>a.workItemId===itemId&&a.roles.includes(role)); }
 export function jobCard(w: Workspace, itemId: string) {
   const item = w.model.items.find(i=>i.id===itemId); if (!item) throw new TopologyError('NOT_FOUND','Job not found.');
-  const provider = (role:'current'|'preferred') => { const a=currentAssignment(w,itemId,role); return w.model.items.find(i=>i.id===a?.providerId)?.label ?? null; };
+  const provider = (role: 'current' | 'preferred') => {
+    const assignment = currentAssignment(w, itemId, role);
+    if (!assignment) return null;
+    return w.model.items.find(i => i.id === assignment.providerId)?.label ?? null;
+  };
   const unresolved = w.model.questions.filter(q=>q.workItemId===itemId&&q.answer===null).length;
   const sourceKinds = item.sourceRefs.map(id=>w.sources.find(s=>s.id===id)?.kind);
   return { jobId:itemId,title:item.label,currentProvider:provider('current'),preferredProvider:provider('preferred'),unresolvedQuestions:unresolved,
@@ -98,7 +102,12 @@ export function jobCard(w: Workspace, itemId: string) {
 }
 export function inheritedBoundary(w: Workspace, item: Item): Item['boundary'] {
   let current: Item | undefined = item; let depth = 0;
-  while (current && depth++ < 33) { if (current.boundary) return current.boundary; current = w.model.items.find(i=>i.id===current?.parentId); }
+  while (current && depth++ < 33) {
+    if (current.boundary) return current.boundary;
+    const parentId: string | undefined = current.parentId ?? undefined;
+    if (parentId === undefined) break;
+    current = w.model.items.find(i => i.id === parentId);
+  }
   return undefined;
 }
 export function manualSource(w: Workspace): Workspace {
