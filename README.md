@@ -1,30 +1,38 @@
 # Topology Studio
 
-Map how projects, resources and providers contribute to an outcome.
+**Developer tool** · Source under review
 
-## Source overview
+Map relationships between projects, resources and outcomes using synthetic examples.
 
-The workspace includes `src/`, `tests/`, `contracts/`, `examples/`.
+[Current scope](docs/STATUS.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Notices](THIRD-PARTY-NOTICES.md)
 
-See `package.json` for dependencies and toolchain settings.
+## Try a small example
 
-This source snapshot is under review. Some assets, datasets and local configuration may be absent. The checks below cover selected components. Full runtime behavior remains unverified.
+Start with [`examples/asset-routes.json`](examples/asset-routes.json).
 
-## Build with Node 24
+Follow one asset route from a provider to an outcome. Check that missing dependencies remain visible. Tool preparation verifies the compiler inputs before copying them.
 
-Run npm install --ignore-scripts, then npm run prepare:tools and npm run build. Preparation checks every pinned input before copying into the ignored tooling directory. A mismatch blocks the build. Browser qualification requires a separate tool set.
+## Scope and data
 
-## Local data
+Use synthetic fixtures. Prepare the pinned tools before building. Browser acceptance requires separately provisioned tooling.
 
-Keep personal workspaces, browser profiles, credentials, backups and exports outside this checkout. Use fictional test inputs. Review changes in a separate copy before sharing. Ignore rules cannot protect tracked files.
+Use fictional inputs in a separate workspace. Keep credentials, personal data, exports and backups outside the checkout.
 
-This edition uses synthetic examples and a separately provisioned compiler. Browser automation tools and private portfolio inventories are excluded. Keep workspace exports outside this directory.
+## Check the source
 
+Use Node 24.18 or a compatible later 24.x release and npm. See [package scripts](package.json) for the available checks. Start in a clean checkout at the repository root.
 
-## Source checks
+```sh
+npm ci --ignore-scripts
+npm run prepare:tools
+npm run build
+npm test
+```
 
-- Install dependencies with npm ci --ignore-scripts and run npm run build.
+Run the tool preparation step after installation. Keep the compiler and browser automation tools separate.
+
+These checks cover selected components. See [validation boundaries](docs/STATUS.md) before using the results to assess a release.
 
 ## License
 
-Source-available evaluation. See the root license file for the applicable terms. Third-party material retains its own terms.
+[Source-available evaluation](LICENSE) applies to the original project material. Third-party components retain their own terms.
